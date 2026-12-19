@@ -1,9 +1,94 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:projectexam/models/ticket.dart';
 import 'package:projectexam/main.dart';
+import 'package:projectexam/services/auth_service.dart';
+import 'package:projectexam/services/booking_store.dart';
+
+class _FakeAuthService implements AuthService {
+  final StreamController<AppUser?> _controller =
+      StreamController<AppUser?>.broadcast(sync: true);
+  AppUser? _currentUser;
+
+  @override
+  AppUser? get currentUser => _currentUser;
+
+  @override
+  Stream<AppUser?> get authStateChanges => _controller.stream;
+
+  @override
+  Future<AppUser> signInWithEmailAndPassword({
+    required String email,
+    required String password,
+  }) async {
+    _currentUser = AppUser(uid: 'test-user', email: email, displayName: 'Muna');
+    _controller.add(_currentUser);
+    return _currentUser!;
+  }
+
+  @override
+  Future<AppUser> createUserWithEmailAndPassword({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    _currentUser = AppUser(uid: 'test-user', email: email, displayName: name);
+    _controller.add(_currentUser);
+    return _currentUser!;
+  }
+
+  @override
+  Future<void> signOut() async {
+    _currentUser = null;
+    _controller.add(null);
+  }
+}
+
+class _FakeBookingStore implements BookingStore {
+  final Map<String, List<Ticket>> _tickets = {};
+  final Map<String, StreamController<List<Ticket>>> _controllers = {};
+
+  @override
+  Stream<List<Ticket>> watchTickets(String uid) async* {
+    yield List.unmodifiable(_tickets[uid] ?? []);
+    yield* _controllers
+        .putIfAbsent(
+          uid,
+          () => StreamController<List<Ticket>>.broadcast(sync: true),
+        )
+        .stream;
+  }
+
+  @override
+  Future<Ticket> addTicket({
+    required String uid,
+    required String destination,
+    required TransportCategory category,
+    required String price,
+  }) async {
+    final userTickets = _tickets.putIfAbsent(uid, () => []);
+    final ticket = Ticket(
+      reference: '#TK${userTickets.length + 1}',
+      destination: destination,
+      category: category,
+      price: price,
+      travelDate: DateTime.now().add(const Duration(days: 7)),
+    );
+    userTickets.add(ticket);
+    _controllers[uid]?.add(List.unmodifiable(userTickets));
+    return ticket;
+  }
+}
 
 Future<void> openLogin(WidgetTester tester) async {
-  await tester.pumpWidget(const TicketBookingApp());
+  await tester.pumpWidget(
+    TicketBookingApp(
+      authService: _FakeAuthService(),
+      bookingStore: _FakeBookingStore(),
+    ),
+  );
   await tester.tap(find.text('Get Started'));
   await tester.pumpAndSettle();
 }
@@ -135,5 +220,19 @@ void main() {
     await tester.tap(find.text('My Tickets'));
     await tester.pumpAndSettle();
     expect(find.text('Istanbul'), findsOneWidget);
+  });
+
+  testWidgets('sign out returns the user to the welcome screen', (
+    tester,
+  ) async {
+    await openHome(tester);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Sign out'));
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Get Started'), findsOneWidget);
   });
 }

@@ -17,6 +17,37 @@ App Flutter ah oo loogu talagalay raadinta iyo dalbashada tigidhada safarka: Fli
 - VS Code
 - Git iyo GitHub
 
+## Firebase
+
+Mashruucan waxaa FlutterFire loogu xidhay Firebase project-ka
+`booking-flight-9e090` ee Web, Android, iyo iOS. Faylka
+`lib/firebase_options.dart` iyo `android/app/google-services.json` waa
+qaabeynta client-ka ee Firebase; API keys-koodu waa aqoonsiyo client-side ah,
+mana aha service-account private keys. Adeegso Firebase Auth iyo Firestore
+security rules si aad xogta u ilaaliso.
+
+Si aad u dhamaystirto dejinta Firebase:
+
+1. Firebase Console-ka ka daar **Authentication → Email/Password**.
+2. Hubi in Cloud Firestore database-ka `(default)` uu jiro; waxaa loo sameeyay
+   mashruucan markii rules-ka la daabacay.
+3. Hubi in FlutterFire CLI rakiban yahay, kadibna dib u samee config haddii app IDs la beddelo:
+
+   ```bash
+   dart pub global activate flutterfire_cli
+   flutterfire configure --project=booking-flight-9e090 --platforms=web,android,ios
+   ```
+
+4. Ku daabac Firestore security rules-ka mashruuca:
+
+   ```bash
+   firebase deploy --only firestore:rules --project booking-flight-9e090
+   ```
+
+Rules-ku waxay akhris/qoris u oggolaanayaan oo keliya qofka leh user ID-ga
+iyo tickets-ka ku jira `users/{uid}/tickets`. Waligaa ha ku darin GitHub
+service-account JSON, private keys, ama Android signing credentials.
+
 ## Sida loo bilaabo
 
 ### Shuruudaha

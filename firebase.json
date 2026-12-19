@@ -1,0 +1,26 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "booking-flight-9e090",
+          "appId": "1:1024845298113:android:012ef0a4b31098d8c05740",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "booking-flight-9e090",
+          "configurations": {
+            "android": "1:1024845298113:android:012ef0a4b31098d8c05740",
+            "ios": "1:1024845298113:ios:82e361a1cdd5e8e6c05740",
+            "web": "1:1024845298113:web:3a7e7a915dc359b9c05740"
+          }
+        }
+      }
+    }
+  }
+}

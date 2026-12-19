@@ -1,7 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:firebase_core/firebase_core.dart';
 
-void main() {
+import 'firebase_options.dart';
+import 'models/ticket.dart';
+import 'services/auth_service.dart';
+import 'services/booking_store.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
@@ -12,20 +20,20 @@ void main() {
 }
 
 class TicketBookingApp extends StatefulWidget {
-  const TicketBookingApp({super.key});
+  final AuthService? authService;
+  final BookingStore? bookingStore;
+
+  const TicketBookingApp({super.key, this.authService, this.bookingStore});
 
   @override
   State<TicketBookingApp> createState() => _TicketBookingAppState();
 }
 
 class _TicketBookingAppState extends State<TicketBookingApp> {
-  final BookingStore _bookingStore = BookingStore();
-
-  @override
-  void dispose() {
-    _bookingStore.dispose();
-    super.dispose();
-  }
+  late final AuthService _authService =
+      widget.authService ?? FirebaseAuthService();
+  late final BookingStore _bookingStore =
+      widget.bookingStore ?? FirestoreBookingStore();
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +58,7 @@ class _TicketBookingAppState extends State<TicketBookingApp> {
           ),
         ),
       ),
-      home: WelcomeScreen(store: _bookingStore),
+      home: _AuthGate(authService: _authService, bookingStore: _bookingStore),
     );
   }
 }
@@ -58,89 +66,48 @@ class _TicketBookingAppState extends State<TicketBookingApp> {
 const kPrimary = Color(0xFF4A35F4);
 const kDark = Color(0xFF17154A);
 
-enum TransportCategory { flights, train, buses, cars }
+class _AuthGate extends StatelessWidget {
+  final AuthService authService;
+  final BookingStore bookingStore;
 
-extension TransportCategoryLabels on TransportCategory {
-  String get label => switch (this) {
-    TransportCategory.flights => 'Flights',
-    TransportCategory.train => 'Train',
-    TransportCategory.buses => 'Buses',
-    TransportCategory.cars => 'Cars',
-  };
+  const _AuthGate({required this.authService, required this.bookingStore});
 
-  String get searchHint => switch (this) {
-    TransportCategory.flights => 'Search flights...',
-    TransportCategory.train => 'Search trains...',
-    TransportCategory.buses => 'Search buses...',
-    TransportCategory.cars => 'Search cars...',
-  };
-
-  String get actionLabel => switch (this) {
-    TransportCategory.flights => 'Search Flights',
-    TransportCategory.train => 'Search Trains',
-    TransportCategory.buses => 'Search Buses',
-    TransportCategory.cars => 'Search Cars',
-  };
-
-  String get resultsLabel => switch (this) {
-    TransportCategory.flights => 'Flight Results',
-    TransportCategory.train => 'Train Results',
-    TransportCategory.buses => 'Bus Results',
-    TransportCategory.cars => 'Car Results',
-  };
-
-  IconData get icon => switch (this) {
-    TransportCategory.flights => Icons.flight,
-    TransportCategory.train => Icons.train,
-    TransportCategory.buses => Icons.directions_bus,
-    TransportCategory.cars => Icons.directions_car,
-  };
-}
-
-class Ticket {
-  final String reference;
-  final String destination;
-  final TransportCategory category;
-  final String price;
-  final DateTime travelDate;
-
-  const Ticket({
-    required this.reference,
-    required this.destination,
-    required this.category,
-    required this.price,
-    required this.travelDate,
-  });
-}
-
-class BookingStore extends ChangeNotifier {
-  final List<Ticket> _tickets = [];
-  int _nextReference = 845732;
-
-  List<Ticket> get tickets => List.unmodifiable(_tickets);
-
-  Ticket addTicket({
-    required String destination,
-    required TransportCategory category,
-    required String price,
-  }) {
-    final ticket = Ticket(
-      reference: '#TK${_nextReference++}',
-      destination: destination,
-      category: category,
-      price: price,
-      travelDate: DateTime.now().add(const Duration(days: 7)),
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<AppUser?>(
+      stream: authService.authStateChanges,
+      initialData: authService.currentUser,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const Scaffold(
+            body: Center(
+              child: Text('Unable to check your sign-in status. Try again.'),
+            ),
+          );
+        }
+        final user = snapshot.data;
+        if (user == null) {
+          return WelcomeScreen(authService: authService, store: bookingStore);
+        }
+        return HomeScreen(
+          user: user,
+          authService: authService,
+          store: bookingStore,
+        );
+      },
     );
-    _tickets.insert(0, ticket);
-    notifyListeners();
-    return ticket;
   }
 }
 
 class WelcomeScreen extends StatelessWidget {
+  final AuthService authService;
   final BookingStore store;
 
-  const WelcomeScreen({super.key, required this.store});
+  const WelcomeScreen({
+    super.key,
+    required this.authService,
+    required this.store,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -233,7 +200,10 @@ class WelcomeScreen extends StatelessWidget {
                         onPressed: () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => LoginScreen(store: store),
+                            builder: (_) => LoginScreen(
+                              authService: authService,
+                              store: store,
+                            ),
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
@@ -278,6 +248,7 @@ class AuthScaffold extends StatelessWidget {
   final String action;
   final String footer;
   final String footerAction;
+  final bool isLoading;
   final VoidCallback onAction;
   final VoidCallback onFooter;
   final VoidCallback onGoogle;
@@ -292,6 +263,7 @@ class AuthScaffold extends StatelessWidget {
     required this.action,
     required this.footer,
     required this.footerAction,
+    this.isLoading = false,
     required this.onAction,
     required this.onFooter,
     required this.onGoogle,
@@ -408,7 +380,7 @@ class AuthScaffold extends StatelessWidget {
                       height: 54,
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: onAction,
+                        onPressed: isLoading ? null : onAction,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: kPrimary,
                           foregroundColor: Colors.white,
@@ -417,13 +389,22 @@ class AuthScaffold extends StatelessWidget {
                             borderRadius: BorderRadius.circular(14),
                           ),
                         ),
-                        child: Text(
-                          action,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                        child: isLoading
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Text(
+                                action,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                       ),
                     ),
                     if (action == 'Login') ...[
@@ -668,9 +649,14 @@ class _AppleLogoPainter extends CustomPainter {
 }
 
 class LoginScreen extends StatefulWidget {
+  final AuthService authService;
   final BookingStore store;
 
-  const LoginScreen({super.key, required this.store});
+  const LoginScreen({
+    super.key,
+    required this.authService,
+    required this.store,
+  });
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -680,6 +666,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -688,15 +675,25 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _login() {
+  Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        settings: const RouteSettings(name: '/home'),
-        builder: (_) => HomeScreen(store: widget.store),
-      ),
-    );
+    setState(() => _isLoading = true);
+    try {
+      await widget.authService.signInWithEmailAndPassword(
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+      if (mounted) {
+        Navigator.popUntil(context, (route) => route.isFirst);
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(authErrorMessage(error))));
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   void _showSocialNotice(String provider) {
@@ -712,12 +709,18 @@ class _LoginScreenState extends State<LoginScreen> {
       subtitle: 'Sign in to continue your journey',
       formKey: _formKey,
       action: 'Login',
+      isLoading: _isLoading,
       footer: "Don't have an account?",
       footerAction: 'Register',
       onAction: _login,
       onFooter: () => Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => RegisterScreen(store: widget.store)),
+        MaterialPageRoute(
+          builder: (_) => RegisterScreen(
+            authService: widget.authService,
+            store: widget.store,
+          ),
+        ),
       ),
       onGoogle: () => _showSocialNotice('Google'),
       onApple: () => _showSocialNotice('Apple'),
@@ -745,9 +748,14 @@ class _LoginScreenState extends State<LoginScreen> {
 }
 
 class RegisterScreen extends StatefulWidget {
+  final AuthService authService;
   final BookingStore store;
 
-  const RegisterScreen({super.key, required this.store});
+  const RegisterScreen({
+    super.key,
+    required this.authService,
+    required this.store,
+  });
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -759,6 +767,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -769,15 +778,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _register() {
+  Future<void> _register() async {
     if (!_formKey.currentState!.validate()) return;
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        settings: const RouteSettings(name: '/home'),
-        builder: (_) => HomeScreen(store: widget.store),
-      ),
-    );
+    setState(() => _isLoading = true);
+    try {
+      await widget.authService.createUserWithEmailAndPassword(
+        name: _nameController.text,
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+      if (mounted) {
+        Navigator.popUntil(context, (route) => route.isFirst);
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(authErrorMessage(error))));
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override
@@ -787,6 +807,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       subtitle: 'Join us for a better travel experience',
       formKey: _formKey,
       action: 'Register',
+      isLoading: _isLoading,
       footer: 'Already have an account?',
       footerAction: 'Login',
       onAction: _register,
@@ -892,9 +913,16 @@ class _AuthField extends StatelessWidget {
 }
 
 class HomeScreen extends StatefulWidget {
+  final AppUser user;
+  final AuthService authService;
   final BookingStore store;
 
-  const HomeScreen({super.key, required this.store});
+  const HomeScreen({
+    super.key,
+    required this.user,
+    required this.authService,
+    required this.store,
+  });
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -922,10 +950,10 @@ class _HomeScreenState extends State<HomeScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              const UserAccountsDrawerHeader(
-                accountName: Text('Muna'),
-                accountEmail: Text('muna@example.com'),
-                currentAccountPicture: CircleAvatar(
+              UserAccountsDrawerHeader(
+                accountName: Text(widget.user.displayName ?? 'Muna'),
+                accountEmail: Text(widget.user.email ?? ''),
+                currentAccountPicture: const CircleAvatar(
                   backgroundColor: Colors.white,
                   child: Icon(Icons.person, color: kPrimary, size: 32),
                 ),
@@ -966,14 +994,19 @@ class _HomeScreenState extends State<HomeScreen> {
         index: _selectedTab,
         children: [
           _HomeTab(
+            user: widget.user,
             store: widget.store,
             category: _category,
             searchController: _searchController,
             onCategoryChanged: (value) => setState(() => _category = value),
             onOpenDrawer: () => _scaffoldKey.currentState?.openDrawer(),
           ),
-          MyTicketsScreen(store: widget.store),
-          ProfileScreen(store: widget.store),
+          MyTicketsScreen(user: widget.user, store: widget.store),
+          ProfileScreen(
+            user: widget.user,
+            authService: widget.authService,
+            store: widget.store,
+          ),
         ],
       ),
       bottomNavigationBar: BottomNavigationBar(
@@ -1007,6 +1040,7 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _HomeTab extends StatelessWidget {
+  final AppUser user;
   final BookingStore store;
   final TransportCategory category;
   final TextEditingController searchController;
@@ -1014,6 +1048,7 @@ class _HomeTab extends StatelessWidget {
   final VoidCallback onOpenDrawer;
 
   const _HomeTab({
+    required this.user,
     required this.store,
     required this.category,
     required this.searchController,
@@ -1059,8 +1094,8 @@ class _HomeTab extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    'Hello,\nMuna 👋',
+                  Text(
+                    'Hello,\n${user.displayName ?? 'Muna'} 👋',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 24,
@@ -1134,6 +1169,7 @@ class _HomeTab extends StatelessWidget {
                             context,
                             MaterialPageRoute<void>(
                               builder: (_) => DestinationListScreen(
+                                user: user,
                                 category: category,
                                 store: store,
                               ),
@@ -1170,6 +1206,7 @@ class _HomeTab extends StatelessWidget {
                                   context,
                                   destination,
                                   category,
+                                  user,
                                   store,
                                 ),
                               ),
@@ -1210,6 +1247,7 @@ class _HomeTab extends StatelessWidget {
         builder: (_) => ResultsScreen(
           category: category,
           query: searchController.text.trim(),
+          user: user,
           store: store,
         ),
       ),
@@ -1257,9 +1295,10 @@ class _HomeTab extends StatelessWidget {
 }
 
 class MyTicketsScreen extends StatefulWidget {
+  final AppUser user;
   final BookingStore store;
 
-  const MyTicketsScreen({super.key, required this.store});
+  const MyTicketsScreen({super.key, required this.user, required this.store});
 
   @override
   State<MyTicketsScreen> createState() => _MyTicketsScreenState();
@@ -1292,11 +1331,19 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
             ),
           ),
           Expanded(
-            child: AnimatedBuilder(
-              animation: widget.store,
-              builder: (context, _) {
+            child: StreamBuilder<List<Ticket>>(
+              stream: widget.store.watchTickets(widget.user.uid),
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return const Center(
+                    child: Text('Unable to load tickets. Please try again.'),
+                  );
+                }
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
                 final now = DateTime.now();
-                final tickets = widget.store.tickets
+                final tickets = (snapshot.data ?? const <Ticket>[])
                     .where(
                       (ticket) => _showPast
                           ? ticket.travelDate.isBefore(now)
@@ -1355,9 +1402,16 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
 }
 
 class ProfileScreen extends StatefulWidget {
+  final AppUser user;
+  final AuthService authService;
   final BookingStore store;
 
-  const ProfileScreen({super.key, required this.store});
+  const ProfileScreen({
+    super.key,
+    required this.user,
+    required this.authService,
+    required this.store,
+  });
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -1366,6 +1420,21 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   bool _notificationsEnabled = true;
   bool _emailUpdatesEnabled = false;
+  bool _isSigningOut = false;
+
+  Future<void> _signOut() async {
+    setState(() => _isSigningOut = true);
+    try {
+      await widget.authService.signOut();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(authErrorMessage(error))));
+      }
+    } finally {
+      if (mounted) setState(() => _isSigningOut = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1390,19 +1459,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Icon(Icons.person, color: kPrimary, size: 32),
                   ),
                   const SizedBox(width: 14),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Muna',
+                          widget.user.displayName ?? 'Muna',
                           style: TextStyle(
                             fontSize: 19,
                             fontWeight: FontWeight.w800,
                             color: kDark,
                           ),
                         ),
-                        Text('muna@example.com'),
+                        Text(widget.user.email ?? ''),
                       ],
                     ),
                   ),
@@ -1420,13 +1489,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          AnimatedBuilder(
-            animation: widget.store,
-            builder: (context, _) => Card(
+          StreamBuilder<List<Ticket>>(
+            stream: widget.store.watchTickets(widget.user.uid),
+            builder: (context, snapshot) => Card(
               child: ListTile(
                 leading: const Icon(Icons.history, color: kPrimary),
                 title: const Text('Booking history'),
-                subtitle: Text('${widget.store.tickets.length} bookings'),
+                subtitle: Text(
+                  snapshot.hasError
+                      ? 'Booking history unavailable'
+                      : '${snapshot.data?.length ?? 0} bookings',
+                ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () {
                   final home = context
@@ -1461,6 +1534,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   value: _emailUpdatesEnabled,
                   onChanged: (value) =>
                       setState(() => _emailUpdatesEnabled = value),
+                ),
+                const SizedBox(height: 12),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.logout, color: kPrimary),
+                    title: const Text('Sign out'),
+                    trailing: _isSigningOut
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.chevron_right),
+                    onTap: _isSigningOut ? null : _signOut,
+                  ),
                 ),
               ],
             ),
@@ -1539,93 +1627,148 @@ void _showDestinationSheet(
   BuildContext context,
   Destination destination,
   TransportCategory category,
+  AppUser user,
   BookingStore store,
 ) {
+  var isBooking = false;
   showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
-    builder: (sheetContext) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(22, 8, 22, 26),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 58,
-                  height: 58,
-                  decoration: BoxDecoration(
-                    color: destination.color,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: const Icon(
-                    Icons.location_city,
-                    color: Colors.white,
-                    size: 34,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      destination.name,
-                      style: const TextStyle(
-                        fontSize: 21,
-                        fontWeight: FontWeight.w800,
-                      ),
+    builder: (sheetContext) => StatefulBuilder(
+      builder: (sheetContext, setSheetState) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 8, 22, 26),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 58,
+                    height: 58,
+                    decoration: BoxDecoration(
+                      color: destination.color,
+                      borderRadius: BorderRadius.circular(14),
                     ),
-                    Text('Popular ${category.label.toLowerCase()} destination'),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Travel to ${destination.name} from ${destination.price}.',
-              style: const TextStyle(color: Color(0xFF666879)),
-            ),
-            const SizedBox(height: 18),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  store.addTicket(
-                    destination: destination.name,
-                    category: category,
-                    price: destination.price,
-                  );
-                  Navigator.pop(sheetContext);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        '${destination.name} ticket added to My Tickets.',
-                      ),
+                    child: const Icon(
+                      Icons.location_city,
+                      color: Colors.white,
+                      size: 34,
                     ),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: kPrimary,
-                  foregroundColor: Colors.white,
-                ),
-                child: const Text('Book Now'),
+                  ),
+                  const SizedBox(width: 14),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        destination.name,
+                        style: const TextStyle(
+                          fontSize: 21,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        'Popular ${category.label.toLowerCase()} destination',
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ),
-          ],
+              const SizedBox(height: 16),
+              Text(
+                'Travel to ${destination.name} from ${destination.price}.',
+                style: const TextStyle(color: Color(0xFF666879)),
+              ),
+              const SizedBox(height: 18),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: isBooking
+                      ? null
+                      : () async {
+                          setSheetState(() => isBooking = true);
+                          final ticket = await _saveBooking(
+                            context,
+                            store,
+                            user,
+                            destination,
+                            category,
+                          );
+                          if (ticket == null) {
+                            if (sheetContext.mounted) {
+                              setSheetState(() => isBooking = false);
+                            }
+                            return;
+                          }
+                          if (!sheetContext.mounted) return;
+                          Navigator.pop(sheetContext);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                '${ticket.destination} ticket added to My Tickets.',
+                              ),
+                            ),
+                          );
+                        },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: kPrimary,
+                    foregroundColor: Colors.white,
+                  ),
+                  child: isBooking
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text('Book Now'),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     ),
   );
 }
 
+Future<Ticket?> _saveBooking(
+  BuildContext context,
+  BookingStore store,
+  AppUser user,
+  Destination destination,
+  TransportCategory category,
+) async {
+  try {
+    return await store.addTicket(
+      uid: user.uid,
+      destination: destination.name,
+      category: category,
+      price: destination.price,
+    );
+  } catch (error) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not save your booking. Try again.'),
+        ),
+      );
+    }
+    return null;
+  }
+}
+
 class DestinationListScreen extends StatelessWidget {
+  final AppUser user;
   final TransportCategory category;
   final BookingStore store;
 
   const DestinationListScreen({
     super.key,
+    required this.user,
     required this.category,
     required this.store,
   });
@@ -1653,12 +1796,15 @@ class DestinationListScreen extends StatelessWidget {
                 title: Text(destination.name),
                 subtitle: Text('${destination.price} • ${category.label}'),
                 trailing: ElevatedButton(
-                  onPressed: () {
-                    final ticket = store.addTicket(
-                      destination: destination.name,
-                      category: category,
-                      price: destination.price,
+                  onPressed: () async {
+                    final ticket = await _saveBooking(
+                      context,
+                      store,
+                      user,
+                      destination,
+                      category,
                     );
+                    if (ticket == null || !context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
@@ -1677,6 +1823,7 @@ class DestinationListScreen extends StatelessWidget {
                   context,
                   destination,
                   category,
+                  user,
                   store,
                 ),
               ),
@@ -1822,12 +1969,14 @@ class _DestinationCard extends StatelessWidget {
 class ResultsScreen extends StatelessWidget {
   final TransportCategory category;
   final String query;
+  final AppUser user;
   final BookingStore store;
 
   const ResultsScreen({
     super.key,
     required this.category,
     required this.query,
+    required this.user,
     required this.store,
   });
 
@@ -1936,12 +2085,15 @@ class ResultsScreen extends StatelessWidget {
                             price: destination.price,
                             color: option.color,
                             icon: category.icon,
-                            onBook: () {
-                              final ticket = store.addTicket(
-                                destination: destination.name,
-                                category: category,
-                                price: destination.price,
+                            onBook: () async {
+                              final ticket = await _saveBooking(
+                                context,
+                                store,
+                                user,
+                                destination,
+                                category,
                               );
+                              if (ticket == null || !context.mounted) return;
                               Navigator.push(
                                 context,
                                 MaterialPageRoute<void>(
@@ -2308,10 +2460,8 @@ class ConfirmationScreen extends StatelessWidget {
                 width: double.infinity,
                 height: 52,
                 child: OutlinedButton(
-                  onPressed: () => Navigator.popUntil(
-                    context,
-                    (route) => route.settings.name == '/home',
-                  ),
+                  onPressed: () =>
+                      Navigator.popUntil(context, (route) => route.isFirst),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: kPrimary,
                     side: const BorderSide(color: kPrimary),

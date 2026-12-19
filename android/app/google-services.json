@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1024845298113",
+    "project_id": "booking-flight-9e090",
+    "storage_bucket": "booking-flight-9e090.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1024845298113:android:012ef0a4b31098d8c05740",
+        "android_client_info": {
+          "package_name": "com.example.projectexam"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBuaFel0XsSmuZMwRRHwPNzk_7fcFoig-8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

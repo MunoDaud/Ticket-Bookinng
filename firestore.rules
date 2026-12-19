@@ -1,0 +1,42 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/tickets/{ticketId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function hasValidTicketData() {
+        return request.resource.data.keys().hasOnly([
+                 'reference',
+                 'destination',
+                 'category',
+                 'price',
+                 'travelDate'
+               ])
+            && request.resource.data.keys().hasAll([
+                 'reference',
+                 'destination',
+                 'category',
+                 'price',
+                 'travelDate'
+               ])
+            && request.resource.data.reference is string
+            && request.resource.data.destination is string
+            && request.resource.data.category in [
+                 'flights',
+                 'train',
+                 'buses',
+                 'cars'
+               ]
+            && request.resource.data.price is string
+            && request.resource.data.travelDate is timestamp;
+      }
+
+      allow read, delete: if isOwner();
+      allow create: if isOwner() && hasValidTicketData();
+      allow update: if false;
+    }
+  }
+}
