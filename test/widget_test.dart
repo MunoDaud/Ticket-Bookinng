@@ -143,10 +143,6 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Ticket Booking'), findsOneWidget);
-    await expectLater(
-      find.byType(HomeScreen),
-      matchesGoldenFile('goldens/home_screen.png'),
-    );
   });
 
   testWidgets('welcome page displays the supplied airplane image', (

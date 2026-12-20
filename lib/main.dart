@@ -1186,8 +1186,7 @@ class _HomeTab extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final compact = constraints.maxHeight < 500;
-          final heroHeight =
-              (constraints.maxHeight * (compact ? 0.42 : 0.39))
+          final heroHeight = (constraints.maxHeight * (compact ? 0.42 : 0.39))
               .clamp(compact ? 125.0 : 210.0, 310.0)
               .toDouble();
           return Column(
@@ -1204,7 +1203,10 @@ class _HomeTab extends StatelessWidget {
                   ),
                   child: compact
                       ? SingleChildScrollView(
-                          child: _buildHomeContent(context, includeSearch: true),
+                          child: _buildHomeContent(
+                            context,
+                            includeSearch: true,
+                          ),
                         )
                       : Column(
                           children: [
@@ -1259,11 +1261,14 @@ class _HomeTab extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 18),
           child: Row(
             children: [
-              const Text(
-                'Popular Destinations',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+              const Expanded(
+                child: Text(
+                  'Popular Destinations',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                ),
               ),
-              const Spacer(),
               TextButton(
                 onPressed: () => Navigator.push(
                   context,
@@ -1331,7 +1336,9 @@ class _HomeTab extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: kPrimary,
           foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
         ),
       ),
     ),
