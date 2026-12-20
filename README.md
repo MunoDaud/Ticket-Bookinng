@@ -6,8 +6,10 @@ App Flutter ah oo loogu talagalay raadinta iyo dalbashada tigidhada safarka: Fli
 
 - **Bottom Navigation Bar:** U kala guur Home, My Tickets, iyo Profile iyadoo xaaladda shaashaduhu (state) sii jirto.
 - **Raadin ku salaysan qaybta:** Dooro Flights, Train, Buses, ama Cars si goobta raadinta iyo natiijooyinku ula jaanqaadaan.
+- **Bogag safar oo gaar ah:** Flights, Train, Buses, iyo Cars waxay leeyihiin From/To ama pick-up/drop-off, beddelidda goobaha, date picker, validation, iyo natiijooyin tusaale ah.
 - **Meelaha safarka iyo booking:** Fiiri meelaha caanka ah sida Dubai iyo Istanbul, fur liiska See All, kadibna Book Now ku dar tigidh.
-- **My Tickets:** Arag tigidhada la dalbaday, taariikhaha, qiimaha, iyo tixraaca booking-ka.
+- **My Tickets:** Arag tigidhada la dalbaday, taariikhaha, qiimaha, iyo tixraaca booking-ka; safarka maanta si sax ah ayuu ugu muuqdaa Upcoming, cilad stream-kana dib ayaa loo tijaabin karaa.
+- **Astaanta app-ka:** Logo ticket ah oo vector ahaan Flutter loogu sameeyay, mana u baahna sawirro dibadda ah.
 - **Drawer iyo ogeysiisyo:** Ka fur menu-ga dhinaca bidix ama eeg ogeysiisyada.
 - **Profile iyo dejimaha:** Eeg xogta Muna, tirada bookings-ka, iyo doorbidyada ogeysiisyada.
 

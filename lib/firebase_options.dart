@@ -25,15 +25,9 @@ class DefaultFirebaseOptions {
       case TargetPlatform.iOS:
         return ios;
       case TargetPlatform.macOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for macos - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return macos;
       case TargetPlatform.windows:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for windows - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return windows;
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -47,29 +41,46 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyBxgY1YVeZXhcCByYGxrbwupKRod5EDC1s',
-    appId: '1:1024845298113:web:3a7e7a915dc359b9c05740',
-    messagingSenderId: '1024845298113',
-    projectId: 'booking-flight-9e090',
-    authDomain: 'booking-flight-9e090.firebaseapp.com',
-    storageBucket: 'booking-flight-9e090.firebasestorage.app',
-    measurementId: 'G-FVP34YTMWB',
+    apiKey: 'AIzaSyCCfNMVKt756UeuGphndszS1IrXxhjMhi4',
+    appId: '1:368232002854:web:9e703ae248e3ab18d57de7',
+    messagingSenderId: '368232002854',
+    projectId: 'airplane-47676',
+    authDomain: 'airplane-47676.firebaseapp.com',
+    storageBucket: 'airplane-47676.firebasestorage.app',
+    measurementId: 'G-LBN87N5K5W',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBuaFel0XsSmuZMwRRHwPNzk_7fcFoig-8',
-    appId: '1:1024845298113:android:012ef0a4b31098d8c05740',
-    messagingSenderId: '1024845298113',
-    projectId: 'booking-flight-9e090',
-    storageBucket: 'booking-flight-9e090.firebasestorage.app',
+    apiKey: 'AIzaSyAGj-OFE18A5uSVmiJUHTry0Es3lG8Eqso',
+    appId: '1:368232002854:android:aaab8e8792e0a62bd57de7',
+    messagingSenderId: '368232002854',
+    projectId: 'airplane-47676',
+    storageBucket: 'airplane-47676.firebasestorage.app',
+  );
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'AIzaSyCcTHwCwv4a6rCtqXB2Uia6KnhAzCgIJk0',
+    appId: '1:368232002854:ios:c2c0f4ee873031dfd57de7',
+    messagingSenderId: '368232002854',
+    projectId: 'airplane-47676',
+    storageBucket: 'airplane-47676.firebasestorage.app',
+    iosBundleId: 'com.example.projectexam',
+  );
+  static const FirebaseOptions macos = FirebaseOptions(
+    apiKey: 'AIzaSyCcTHwCwv4a6rCtqXB2Uia6KnhAzCgIJk0',
+    appId: '1:368232002854:ios:c2c0f4ee873031dfd57de7',
+    messagingSenderId: '368232002854',
+    projectId: 'airplane-47676',
+    storageBucket: 'airplane-47676.firebasestorage.app',
+    iosBundleId: 'com.example.projectexam',
   );
 
-  static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyDrjQAAbwvNwC-Zg1Kxrn6DWdQ-RaiCyIY',
-    appId: '1:1024845298113:ios:82e361a1cdd5e8e6c05740',
-    messagingSenderId: '1024845298113',
-    projectId: 'booking-flight-9e090',
-    storageBucket: 'booking-flight-9e090.firebasestorage.app',
-    iosBundleId: 'com.example.projectexam',
+  static const FirebaseOptions windows = FirebaseOptions(
+    apiKey: 'AIzaSyCCfNMVKt756UeuGphndszS1IrXxhjMhi4',
+    appId: '1:368232002854:web:6de9134b5f9e5bd7d57de7',
+    messagingSenderId: '368232002854',
+    projectId: 'airplane-47676',
+    authDomain: 'airplane-47676.firebaseapp.com',
+    storageBucket: 'airplane-47676.firebasestorage.app',
+    measurementId: 'G-WX78WFNWZH',
   );
 }

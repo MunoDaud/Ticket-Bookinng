@@ -66,6 +66,54 @@ class _TicketBookingAppState extends State<TicketBookingApp> {
 const kPrimary = Color(0xFF4A35F4);
 const kDark = Color(0xFF17154A);
 
+class TicketBookingLogo extends StatelessWidget {
+  final double size;
+
+  const TicketBookingLogo({super.key, this.size = 38});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(size * 0.28),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x22000000),
+            blurRadius: 8,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Icon(
+            Icons.confirmation_number_rounded,
+            size: size * 0.7,
+            color: kPrimary,
+          ),
+          Positioned(
+            right: size * 0.07,
+            bottom: size * 0.07,
+            child: Container(
+              width: size * 0.34,
+              height: size * 0.34,
+              decoration: const BoxDecoration(
+                color: Color(0xFF25C78A),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.check, size: size * 0.25, color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _AuthGate extends StatelessWidget {
   final AuthService authService;
   final BookingStore bookingStore;
@@ -112,128 +160,176 @@ class WelcomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF656EFF), Color(0xFF3037C7)],
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              const Spacer(),
-              SizedBox(
-                height: 280,
-                child: Stack(
-                  alignment: Alignment.center,
-                  clipBehavior: Clip.none,
-                  children: [
-                    Positioned(
-                      bottom: 8,
-                      left: -20,
-                      child: Container(
-                        width: 450,
-                        height: 140,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFE9ECFF),
-                          borderRadius: BorderRadius.vertical(
-                            top: Radius.circular(220),
+      backgroundColor: const Color(0xFF5C55F5),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              flex: 6,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(28),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.asset(
+                        'assets/images/welcome_airplane.jpg',
+                        fit: BoxFit.cover,
+                        alignment: Alignment.center,
+                      ),
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Color(0x180C0A2E),
+                              Color(0x0017154A),
+                              Color(0xCC17154A),
+                            ],
+                            stops: [0, 0.4, 1],
                           ),
                         ),
                       ),
-                    ),
-                    Transform.rotate(
-                      angle: -0.18,
-                      child: const Icon(
-                        Icons.flight,
-                        color: Colors.white,
-                        size: 116,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Text(
-                'TicketBooking',
-                style: TextStyle(
-                  color: kDark,
-                  fontSize: 34,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              const SizedBox(height: 5),
-              const Text(
-                'Fly  Travel  Explore',
-                style: TextStyle(
-                  color: kDark,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const Spacer(),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(24, 34, 24, 30),
-                decoration: const BoxDecoration(
-                  color: Color(0xFF4A35F4),
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(80)),
-                ),
-                child: Column(
-                  children: [
-                    const Text(
-                      'Your Journey\nOur Priority',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: kDark,
-                        fontSize: 21,
-                        height: 1.15,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    SizedBox(
-                      width: 210,
-                      height: 54,
-                      child: ElevatedButton(
-                        onPressed: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => LoginScreen(
-                              authService: authService,
-                              store: store,
-                            ),
+                      Positioned(
+                        top: 16,
+                        left: 16,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.94),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              TicketBookingLogo(size: 32),
+                              SizedBox(width: 9),
+                              Text(
+                                'TicketBooking',
+                                style: TextStyle(
+                                  color: kDark,
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 15,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF6B67F7),
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(28),
-                          ),
-                        ),
-                        child: const Stack(
-                          alignment: Alignment.center,
+                      ),
+                      const Positioned(
+                        left: 22,
+                        right: 22,
+                        bottom: 24,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'Get Started',
-                              style: TextStyle(fontWeight: FontWeight.bold),
+                              'Your next journey\nstarts in the clouds',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 27,
+                                height: 1.08,
+                                fontWeight: FontWeight.w900,
+                              ),
                             ),
-                            Positioned(
-                              right: 18,
-                              child: Icon(Icons.arrow_forward, size: 18),
+                            SizedBox(height: 9),
+                            Text(
+                              'FLIGHTS  •  TRAINS  •  BUSES  •  CARS',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 10,
+                                letterSpacing: 1.2,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ],
                         ),
                       ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              flex: 4,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(24, 22, 24, 18),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      'Your Journey, Our Priority',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: kDark,
+                        fontSize: 22,
+                        height: 1.15,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Plan your trip and book every ride in one place.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Color(0xFF77798A), fontSize: 13),
+                    ),
+                    const SizedBox(height: 18),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 320),
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: 54,
+                        child: ElevatedButton(
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => LoginScreen(
+                                authService: authService,
+                                store: store,
+                              ),
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: kPrimary,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                          ),
+                          child: const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                'Get Started',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              SizedBox(width: 10),
+                              Icon(Icons.arrow_forward_rounded, size: 19),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -998,10 +1094,15 @@ class _HomeScreenState extends State<HomeScreen> {
             store: widget.store,
             category: _category,
             searchController: _searchController,
-            onCategoryChanged: (value) => setState(() => _category = value),
+            onCategoryTap: _openCategory,
+            onShowTickets: _showTickets,
             onOpenDrawer: () => _scaffoldKey.currentState?.openDrawer(),
           ),
-          MyTicketsScreen(user: widget.user, store: widget.store),
+          MyTicketsScreen(
+            user: widget.user,
+            store: widget.store,
+            onBrowse: () => _selectTab(0),
+          ),
           ProfileScreen(
             user: widget.user,
             authService: widget.authService,
@@ -1037,6 +1138,27 @@ class _HomeScreenState extends State<HomeScreen> {
       },
     );
   }
+
+  void _openCategory(TransportCategory category) {
+    setState(() => _category = category);
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => TravelSearchScreen(
+          category: category,
+          user: widget.user,
+          store: widget.store,
+          initialDestination: _searchController.text.trim(),
+          onShowTickets: _showTickets,
+        ),
+      ),
+    );
+  }
+
+  void _showTickets() {
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    _selectTab(1);
+  }
 }
 
 class _HomeTab extends StatelessWidget {
@@ -1044,7 +1166,8 @@ class _HomeTab extends StatelessWidget {
   final BookingStore store;
   final TransportCategory category;
   final TextEditingController searchController;
-  final ValueChanged<TransportCategory> onCategoryChanged;
+  final ValueChanged<TransportCategory> onCategoryTap;
+  final VoidCallback onShowTickets;
   final VoidCallback onOpenDrawer;
 
   const _HomeTab({
@@ -1052,7 +1175,8 @@ class _HomeTab extends StatelessWidget {
     required this.store,
     required this.category,
     required this.searchController,
-    required this.onCategoryChanged,
+    required this.onCategoryTap,
+    required this.onShowTickets,
     required this.onOpenDrawer,
   });
 
@@ -1136,7 +1260,7 @@ class _HomeTab extends StatelessWidget {
                           icon: item.icon,
                           label: item.label,
                           selected: item == category,
-                          onTap: () => onCategoryChanged(item),
+                          onTap: () => onCategoryTap(item),
                         ),
                     ],
                   ),
@@ -1172,6 +1296,7 @@ class _HomeTab extends StatelessWidget {
                                 user: user,
                                 category: category,
                                 store: store,
+                                onShowTickets: onShowTickets,
                               ),
                             ),
                           ),
@@ -1195,7 +1320,7 @@ class _HomeTab extends StatelessWidget {
                       child: ListView(
                         scrollDirection: Axis.horizontal,
                         children: [
-                          for (final destination in _destinations)
+                          for (final destination in _destinationsFor(category))
                             Padding(
                               padding: const EdgeInsets.only(right: 10),
                               child: _DestinationCard(
@@ -1208,6 +1333,7 @@ class _HomeTab extends StatelessWidget {
                                   category,
                                   user,
                                   store,
+                                  onShowTickets,
                                 ),
                               ),
                             ),
@@ -1244,11 +1370,12 @@ class _HomeTab extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute<void>(
-        builder: (_) => ResultsScreen(
+        builder: (_) => TravelSearchScreen(
           category: category,
-          query: searchController.text.trim(),
           user: user,
           store: store,
+          initialDestination: searchController.text.trim(),
+          onShowTickets: onShowTickets,
         ),
       ),
     );
@@ -1294,11 +1421,471 @@ class _HomeTab extends StatelessWidget {
   }
 }
 
+class TravelSearchScreen extends StatefulWidget {
+  final TransportCategory category;
+  final AppUser user;
+  final BookingStore store;
+  final String initialDestination;
+  final VoidCallback onShowTickets;
+
+  const TravelSearchScreen({
+    super.key,
+    required this.category,
+    required this.user,
+    required this.store,
+    required this.onShowTickets,
+    this.initialDestination = '',
+  });
+
+  @override
+  State<TravelSearchScreen> createState() => _TravelSearchScreenState();
+}
+
+class _TravelSearchScreenState extends State<TravelSearchScreen> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _fromController;
+  late final TextEditingController _toController;
+  late DateTime _travelDate;
+  String? _selectedVehicle;
+
+  bool get _isCarRental => widget.category == TransportCategory.cars;
+
+  @override
+  void initState() {
+    super.initState();
+    _fromController = TextEditingController(text: 'Mogadishu');
+    _toController = TextEditingController(text: widget.initialDestination);
+    _travelDate = DateUtils.dateOnly(
+      DateTime.now().add(const Duration(days: 7)),
+    );
+  }
+
+  @override
+  void dispose() {
+    _fromController.dispose();
+    _toController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final title = switch (widget.category) {
+      TransportCategory.flights => 'Flight Tickets',
+      TransportCategory.train => 'Train Tickets',
+      TransportCategory.buses => 'Bus Tickets',
+      TransportCategory.cars => 'Car Rentals',
+    };
+    final headline = switch (widget.category) {
+      TransportCategory.flights => 'Book Flight Tickets',
+      TransportCategory.train => 'Book Train Tickets',
+      TransportCategory.buses => 'Book Bus Tickets',
+      TransportCategory.cars => 'Rent a Car',
+    };
+    final subtitle = switch (widget.category) {
+      TransportCategory.flights => 'Find the best flights for your journey',
+      TransportCategory.train => 'Travel comfortably by train',
+      TransportCategory.buses => 'Travel across the country',
+      TransportCategory.cars => 'Choose a car and drive your way',
+    };
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF7F8FC),
+      appBar: AppBar(
+        backgroundColor: kPrimary,
+        foregroundColor: Colors.white,
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+        centerTitle: true,
+      ),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                height: 148,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFF766BFF), Color(0xFF3825D7)],
+                  ),
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                child: Stack(
+                  children: [
+                    Positioned(
+                      right: 20,
+                      top: 16,
+                      child: Icon(
+                        widget.category.icon,
+                        color: Colors.white.withValues(alpha: 0.2),
+                        size: 106,
+                      ),
+                    ),
+                    Positioned(
+                      left: 20,
+                      bottom: 20,
+                      right: 110,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            headline,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 21,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            subtitle,
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Form(
+                key: _formKey,
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x10000000),
+                        blurRadius: 10,
+                        offset: Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      _locationField(
+                        controller: _fromController,
+                        label: _isCarRental ? 'Pick-up Location' : 'From',
+                        hint: _isCarRental
+                            ? 'Select pick-up location'
+                            : 'Select departure station or city',
+                        icon: _isCarRental
+                            ? Icons.location_on_outlined
+                            : widget.category.icon,
+                        validator: (value) => _requiredLocation(value, 'start'),
+                      ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        heightFactor: 0.8,
+                        child: IconButton(
+                          tooltip: 'Swap locations',
+                          onPressed: () {
+                            final from = _fromController.text;
+                            _fromController.text = _toController.text;
+                            _toController.text = from;
+                          },
+                          icon: const Icon(
+                            Icons.swap_vert_circle,
+                            color: kPrimary,
+                            size: 30,
+                          ),
+                        ),
+                      ),
+                      _locationField(
+                        controller: _toController,
+                        label: _isCarRental ? 'Drop-off Location' : 'To',
+                        hint: _isCarRental
+                            ? 'Select drop-off location'
+                            : 'Select arrival station or city',
+                        icon: Icons.location_on_outlined,
+                        validator: (value) {
+                          final requiredError = _requiredLocation(value, 'end');
+                          if (requiredError != null) return requiredError;
+                          if (value!.trim().toLowerCase() ==
+                              _fromController.text.trim().toLowerCase()) {
+                            return 'Choose a different destination';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      OutlinedButton(
+                        onPressed: _selectDate,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(50),
+                          foregroundColor: kDark,
+                          side: const BorderSide(color: Color(0xFFE5E8F2)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(13),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.calendar_month_outlined,
+                              color: kPrimary,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                '${_isCarRental ? 'Pick-up Date' : 'Departure Date'}'
+                                '  •  ${_formatTravelDate(_travelDate)}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            const Icon(
+                              Icons.edit_calendar_outlined,
+                              color: kPrimary,
+                              size: 19,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 50,
+                        child: ElevatedButton.icon(
+                          onPressed: _search,
+                          icon: const Icon(Icons.search),
+                          label: Text(widget.category.actionLabel),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: kPrimary,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(13),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Text(
+                    _isCarRental
+                        ? 'Popular Cars'
+                        : widget.category == TransportCategory.flights
+                        ? 'Popular Destinations'
+                        : 'Popular Routes',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: _seeAll,
+                    style: TextButton.styleFrom(
+                      foregroundColor: kPrimary,
+                      padding: EdgeInsets.zero,
+                    ),
+                    child: const Text(
+                      'See All  →',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              ),
+              if (_isCarRental)
+                for (final car in _optionsFor(TransportCategory.cars))
+                  _PopularTravelCard(
+                    title: car.name,
+                    subtitle: '${car.code} • ${car.price}',
+                    icon: Icons.directions_car,
+                    selected: _selectedVehicle == car.name,
+                    onTap: () => setState(() => _selectedVehicle = car.name),
+                  )
+              else
+                for (final destination in _destinationsFor(widget.category))
+                  _PopularTravelCard(
+                    title:
+                        '${_fromController.text.trim().isEmpty ? 'Mogadishu' : _fromController.text.trim()} → ${destination.name}',
+                    subtitle:
+                        '${_durationFor(widget.category)} • From ${destination.price}',
+                    icon: widget.category.icon,
+                    onTap: () =>
+                        setState(() => _toController.text = destination.name),
+                  ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _locationField({
+    required TextEditingController controller,
+    required String label,
+    required String hint,
+    required IconData icon,
+    required String? Function(String?) validator,
+  }) {
+    return TextFormField(
+      controller: controller,
+      textCapitalization: TextCapitalization.words,
+      textInputAction: TextInputAction.next,
+      validator: validator,
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hint,
+        prefixIcon: Icon(icon, color: kPrimary),
+        filled: true,
+        fillColor: const Color(0xFFFAFAFD),
+        contentPadding: const EdgeInsets.symmetric(
+          vertical: 13,
+          horizontal: 12,
+        ),
+        errorMaxLines: 2,
+      ),
+    );
+  }
+
+  String? _requiredLocation(String? value, String endpoint) =>
+      value == null || value.trim().isEmpty
+      ? 'Enter a ${endpoint == 'start' ? 'departure' : 'destination'} location'
+      : null;
+
+  Future<void> _selectDate() async {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final selected = await showDatePicker(
+      context: context,
+      initialDate: _travelDate.isBefore(today) ? today : _travelDate,
+      firstDate: today,
+      lastDate: today.add(const Duration(days: 730)),
+      builder: (context, child) => Theme(
+        data: Theme.of(context).copyWith(
+          colorScheme: Theme.of(context).colorScheme
+              .copyWith(primary: kPrimary),
+        ),
+        child: child!,
+      ),
+    );
+    if (selected != null) setState(() => _travelDate = selected);
+  }
+
+  void _search() {
+    if (!_formKey.currentState!.validate()) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => ResultsScreen(
+          category: widget.category,
+          query: _toController.text.trim(),
+          origin: _fromController.text.trim(),
+          destination: _toController.text.trim(),
+          travelDate: _travelDate,
+          selectedVehicle: _selectedVehicle,
+          user: widget.user,
+          store: widget.store,
+          onShowTickets: widget.onShowTickets,
+        ),
+      ),
+    );
+  }
+
+  void _seeAll() {
+    if (_isCarRental) {
+      Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => ResultsScreen(
+            category: widget.category,
+            query: _toController.text.trim(),
+            origin: _fromController.text.trim(),
+            destination: _toController.text.trim(),
+            travelDate: _travelDate,
+            user: widget.user,
+            store: widget.store,
+            onShowTickets: widget.onShowTickets,
+          ),
+        ),
+      );
+      return;
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => DestinationListScreen(
+          user: widget.user,
+          category: widget.category,
+          store: widget.store,
+          onShowTickets: widget.onShowTickets,
+        ),
+      ),
+    );
+  }
+
+  String _durationFor(TransportCategory category) => switch (category) {
+    TransportCategory.flights => 'Direct route',
+    TransportCategory.train => '5h 15m',
+    TransportCategory.buses => '6h 00m',
+    TransportCategory.cars => 'Self drive',
+  };
+}
+
+class _PopularTravelCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _PopularTravelCard({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.onTap,
+    this.selected = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: selected ? const Color(0xFFF0EEFF) : Colors.white,
+      margin: const EdgeInsets.only(bottom: 8),
+      child: ListTile(
+        onTap: onTap,
+        leading: CircleAvatar(
+          backgroundColor: const Color(0xFFEEEFFF),
+          child: Icon(icon, color: kPrimary),
+        ),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+        subtitle: Text(subtitle),
+        trailing: Icon(
+          selected ? Icons.check_circle : Icons.chevron_right,
+          color: kPrimary,
+        ),
+      ),
+    );
+  }
+}
+
 class MyTicketsScreen extends StatefulWidget {
   final AppUser user;
   final BookingStore store;
+  final VoidCallback onBrowse;
 
-  const MyTicketsScreen({super.key, required this.user, required this.store});
+  const MyTicketsScreen({
+    super.key,
+    required this.user,
+    required this.store,
+    required this.onBrowse,
+  });
 
   @override
   State<MyTicketsScreen> createState() => _MyTicketsScreenState();
@@ -1306,6 +1893,19 @@ class MyTicketsScreen extends StatefulWidget {
 
 class _MyTicketsScreenState extends State<MyTicketsScreen> {
   bool _showPast = false;
+  late Stream<List<Ticket>> _ticketStream;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticketStream = widget.store.watchTickets(widget.user.uid);
+  }
+
+  void _retryLoadingTickets() {
+    setState(() {
+      _ticketStream = widget.store.watchTickets(widget.user.uid);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1314,7 +1914,13 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
       appBar: AppBar(
         backgroundColor: kPrimary,
         foregroundColor: Colors.white,
-        title: const Text('My Tickets'),
+        title: const Row(
+          children: [
+            TicketBookingLogo(size: 30),
+            SizedBox(width: 10),
+            Text('My Tickets'),
+          ],
+        ),
       ),
       body: Column(
         children: [
@@ -1332,24 +1938,48 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
           ),
           Expanded(
             child: StreamBuilder<List<Ticket>>(
-              stream: widget.store.watchTickets(widget.user.uid),
+              stream: _ticketStream,
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
-                  return const Center(
-                    child: Text('Unable to load tickets. Please try again.'),
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(28),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.cloud_off_outlined,
+                            color: Color(0xFF77798A),
+                            size: 44,
+                          ),
+                          const SizedBox(height: 10),
+                          const Text(
+                            'Unable to load tickets. Check your connection and try again.',
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 12),
+                          OutlinedButton.icon(
+                            onPressed: _retryLoadingTickets,
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('Retry'),
+                          ),
+                        ],
+                      ),
+                    ),
                   );
                 }
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
                 }
-                final now = DateTime.now();
-                final tickets = (snapshot.data ?? const <Ticket>[])
-                    .where(
-                      (ticket) => _showPast
-                          ? ticket.travelDate.isBefore(now)
-                          : !ticket.travelDate.isBefore(now),
-                    )
-                    .toList();
+                final today = DateUtils.dateOnly(DateTime.now());
+                final tickets = (snapshot.data ?? const <Ticket>[]).where((
+                  ticket,
+                ) {
+                  final travelDay = DateUtils.dateOnly(ticket.travelDate);
+                  return _showPast
+                      ? travelDay.isBefore(today)
+                      : !travelDay.isBefore(today);
+                }).toList();
                 if (tickets.isEmpty) {
                   return Center(
                     child: Padding(
@@ -1381,6 +2011,18 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                             textAlign: TextAlign.center,
                             style: TextStyle(color: Color(0xFF77798A)),
                           ),
+                          if (!_showPast) ...[
+                            const SizedBox(height: 18),
+                            ElevatedButton.icon(
+                              onPressed: widget.onBrowse,
+                              icon: const Icon(Icons.search),
+                              label: const Text('Find a trip'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: kPrimary,
+                                foregroundColor: Colors.white,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -1618,10 +2260,36 @@ class Destination {
   const Destination(this.name, this.price, this.color);
 }
 
+String _formatTravelDate(DateTime date) =>
+    '${_monthName(date.month)} ${date.day}, ${date.year}';
+
+String _monthName(int month) => const [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+][month - 1];
+
 const List<Destination> _destinations = [
   Destination('Dubai', '\$450', Color(0xFF75A5CF)),
   Destination('Istanbul', '\$420', Color(0xFFE0A76B)),
+  Destination('Hargeisa', '\$15', Color(0xFF82B59A)),
+  Destination('Bosaso', '\$20', Color(0xFFD19B6D)),
+  Destination('Kismayo', '\$18', Color(0xFF789BC2)),
 ];
+
+List<Destination> _destinationsFor(TransportCategory category) =>
+    category == TransportCategory.flights
+    ? _destinations.take(2).toList(growable: false)
+    : _destinations.skip(2).toList(growable: false);
 
 void _showDestinationSheet(
   BuildContext context,
@@ -1629,6 +2297,7 @@ void _showDestinationSheet(
   TransportCategory category,
   AppUser user,
   BookingStore store,
+  VoidCallback onShowTickets,
 ) {
   var isBooking = false;
   showModalBottomSheet<void>(
@@ -1708,6 +2377,10 @@ void _showDestinationSheet(
                               content: Text(
                                 '${ticket.destination} ticket added to My Tickets.',
                               ),
+                              action: SnackBarAction(
+                                label: 'View',
+                                onPressed: onShowTickets,
+                              ),
                             ),
                           );
                         },
@@ -1740,20 +2413,26 @@ Future<Ticket?> _saveBooking(
   BookingStore store,
   AppUser user,
   Destination destination,
-  TransportCategory category,
-) async {
+  TransportCategory category, {
+  String? price,
+  DateTime? travelDate,
+}) async {
   try {
     return await store.addTicket(
       uid: user.uid,
       destination: destination.name,
       category: category,
-      price: destination.price,
+      price: price ?? destination.price,
+      travelDate: travelDate,
     );
   } catch (error) {
+    debugPrint('Booking save failed: $error');
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Could not save your booking. Try again.'),
+          content: Text(
+            'Could not save your booking. Check your connection and try again.',
+          ),
         ),
       );
     }
@@ -1761,17 +2440,26 @@ Future<Ticket?> _saveBooking(
   }
 }
 
-class DestinationListScreen extends StatelessWidget {
+class DestinationListScreen extends StatefulWidget {
   final AppUser user;
   final TransportCategory category;
   final BookingStore store;
+  final VoidCallback onShowTickets;
 
   const DestinationListScreen({
     super.key,
     required this.user,
     required this.category,
     required this.store,
+    required this.onShowTickets,
   });
+
+  @override
+  State<DestinationListScreen> createState() => _DestinationListScreenState();
+}
+
+class _DestinationListScreenState extends State<DestinationListScreen> {
+  String? _bookingDestination;
 
   @override
   Widget build(BuildContext context) {
@@ -1785,7 +2473,7 @@ class DestinationListScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          for (final destination in _destinations)
+          for (final destination in _destinationsFor(widget.category))
             Card(
               margin: const EdgeInsets.only(bottom: 12),
               child: ListTile(
@@ -1794,43 +2482,66 @@ class DestinationListScreen extends StatelessWidget {
                   child: const Icon(Icons.location_city, color: Colors.white),
                 ),
                 title: Text(destination.name),
-                subtitle: Text('${destination.price} • ${category.label}'),
+                subtitle: Text(
+                  '${destination.price} • ${widget.category.label}',
+                ),
                 trailing: ElevatedButton(
-                  onPressed: () async {
-                    final ticket = await _saveBooking(
-                      context,
-                      store,
-                      user,
-                      destination,
-                      category,
-                    );
-                    if (ticket == null || !context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          '${ticket.destination} ticket added to My Tickets.',
-                        ),
-                      ),
-                    );
-                  },
+                  onPressed: _bookingDestination == null
+                      ? () => _bookDestination(destination)
+                      : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: kPrimary,
                     foregroundColor: Colors.white,
                   ),
-                  child: const Text('Book Now'),
+                  child: _bookingDestination == destination.name
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text('Book Now'),
                 ),
                 onTap: () => _showDestinationSheet(
                   context,
                   destination,
-                  category,
-                  user,
-                  store,
+                  widget.category,
+                  widget.user,
+                  widget.store,
+                  widget.onShowTickets,
                 ),
               ),
             ),
         ],
       ),
     );
+  }
+
+  Future<void> _bookDestination(Destination destination) async {
+    setState(() => _bookingDestination = destination.name);
+    try {
+      final ticket = await _saveBooking(
+        context,
+        widget.store,
+        widget.user,
+        destination,
+        widget.category,
+      );
+      if (ticket == null || !mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${ticket.destination} ticket added to My Tickets.'),
+          action: SnackBarAction(
+            label: 'View',
+            onPressed: widget.onShowTickets,
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _bookingDestination = null);
+    }
   }
 }
 
@@ -1969,27 +2680,41 @@ class _DestinationCard extends StatelessWidget {
 class ResultsScreen extends StatelessWidget {
   final TransportCategory category;
   final String query;
+  final String origin;
+  final String destination;
+  final DateTime travelDate;
+  final String? selectedVehicle;
   final AppUser user;
   final BookingStore store;
+  final VoidCallback onShowTickets;
 
   const ResultsScreen({
     super.key,
     required this.category,
     required this.query,
+    required this.origin,
+    required this.destination,
+    required this.travelDate,
+    this.selectedVehicle,
     required this.user,
     required this.store,
+    required this.onShowTickets,
   });
 
   @override
   Widget build(BuildContext context) {
-    final filteredDestinations = _destinations
+    final filteredDestinations = _destinationsFor(category)
         .where(
           (destination) =>
               query.isEmpty ||
               destination.name.toLowerCase().contains(query.toLowerCase()),
         )
         .toList();
-    final options = _optionsFor(category);
+    final options = _optionsFor(category)
+        .where(
+          (option) => selectedVehicle == null || option.name == selectedVehicle,
+        )
+        .toList();
     return Scaffold(
       backgroundColor: const Color(0xFFF7F8FC),
       appBar: AppBar(
@@ -2008,9 +2733,9 @@ class ResultsScreen extends StatelessWidget {
               builder: (context) => AlertDialog(
                 title: const Text('Search details'),
                 content: Text(
-                  query.isEmpty
-                      ? 'Showing all ${category.label.toLowerCase()} options.'
-                      : 'Showing ${category.label.toLowerCase()} options for "$query".',
+                  '${category.label}: $origin → $destination\n'
+                  'Date: ${_formatTravelDate(travelDate)}\n'
+                  '${selectedVehicle == null ? 'Showing all available options.' : 'Vehicle: $selectedVehicle'}',
                 ),
                 actions: [
                   TextButton(
@@ -2039,25 +2764,31 @@ class ResultsScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
                     const Text(
-                      'Mogadishu (MGQ)',
+                      'From',
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
+                    Flexible(
+                      child: Text(
+                        origin,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
                     const Icon(Icons.arrow_forward, color: kPrimary, size: 18),
-                    Text(
-                      filteredDestinations.isEmpty
-                          ? 'No destination'
-                          : filteredDestinations.first.name,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    Flexible(
+                      child: Text(
+                        destination,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ],
                 ),
-                if (query.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    'Search: $query',
-                    style: const TextStyle(color: Color(0xFF77798A)),
-                  ),
-                ],
+                const SizedBox(height: 8),
+                Text(
+                  '${category.label} • ${_formatTravelDate(travelDate)}',
+                  style: const TextStyle(color: Color(0xFF77798A)),
+                ),
               ],
             ),
           ),
@@ -2082,7 +2813,7 @@ class ResultsScreen extends StatelessWidget {
                             code: option.code,
                             time: option.time,
                             duration: option.duration,
-                            price: destination.price,
+                            price: option.price ?? destination.price,
                             color: option.color,
                             icon: category.icon,
                             onBook: () async {
@@ -2092,13 +2823,17 @@ class ResultsScreen extends StatelessWidget {
                                 user,
                                 destination,
                                 category,
+                                price: option.price ?? destination.price,
+                                travelDate: travelDate,
                               );
                               if (ticket == null || !context.mounted) return;
                               Navigator.push(
                                 context,
                                 MaterialPageRoute<void>(
-                                  builder: (_) =>
-                                      ConfirmationScreen(ticket: ticket),
+                                  builder: (_) => ConfirmationScreen(
+                                    ticket: ticket,
+                                    onShowTickets: onShowTickets,
+                                  ),
                                 ),
                               );
                             },
@@ -2118,14 +2853,16 @@ class _TravelOption {
   final String time;
   final String duration;
   final Color color;
+  final String? price;
 
   const _TravelOption(
     this.name,
     this.code,
     this.time,
     this.duration,
-    this.color,
-  );
+    this.color, [
+    this.price,
+  ]);
 }
 
 List<_TravelOption> _optionsFor(TransportCategory category) {
@@ -2187,24 +2924,34 @@ List<_TravelOption> _optionsFor(TransportCategory category) {
     ],
     TransportCategory.cars => const [
       _TravelOption(
-        'Comfort Drive',
-        'CD401',
+        'Toyota Corolla',
+        'Compact • From \$40/day',
         'Pickup from 08:00 AM',
-        'Private car',
+        'Automatic • Self drive',
         Color(0xFF6D5BD0),
+        '\$40/day',
       ),
       _TravelOption(
-        'City Rental',
-        'CR220',
-        'Pickup from 10:00 AM',
-        'Self drive',
+        'Toyota Land Cruiser',
+        'SUV • From \$80/day',
+        'Pickup from 09:00 AM',
+        'Automatic • 7 seats',
         Color(0xFF4169A1),
+        '\$80/day',
+      ),
+      _TravelOption(
+        'Hyundai Elantra',
+        'Sedan • From \$35/day',
+        'Pickup from 10:00 AM',
+        'Automatic • Self drive',
+        Color(0xFF4169A1),
+        '\$35/day',
       ),
     ],
   };
 }
 
-class _FlightCard extends StatelessWidget {
+class _FlightCard extends StatefulWidget {
   final String airline;
   final String code;
   final String time;
@@ -2212,7 +2959,7 @@ class _FlightCard extends StatelessWidget {
   final String price;
   final Color color;
   final IconData icon;
-  final VoidCallback onBook;
+  final Future<void> Function() onBook;
 
   const _FlightCard({
     required this.airline,
@@ -2224,6 +2971,22 @@ class _FlightCard extends StatelessWidget {
     required this.icon,
     required this.onBook,
   });
+
+  @override
+  State<_FlightCard> createState() => _FlightCardState();
+}
+
+class _FlightCardState extends State<_FlightCard> {
+  bool _isBooking = false;
+
+  Future<void> _book() async {
+    setState(() => _isBooking = true);
+    try {
+      await widget.onBook();
+    } finally {
+      if (mounted) setState(() => _isBooking = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -2247,10 +3010,10 @@ class _FlightCard extends StatelessWidget {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
+              color: widget.color.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: color),
+            child: Icon(widget.icon, color: widget.color),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -2258,20 +3021,20 @@ class _FlightCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  airline,
+                  widget.airline,
                   style: const TextStyle(fontWeight: FontWeight.w900),
                 ),
-                Text(code, style: const TextStyle(fontSize: 11)),
+                Text(widget.code, style: const TextStyle(fontSize: 11)),
                 const SizedBox(height: 3),
                 Text(
-                  time,
+                  widget.time,
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 Text(
-                  duration,
+                  widget.duration,
                   style: const TextStyle(fontSize: 10, color: kPrimary),
                 ),
               ],
@@ -2280,7 +3043,7 @@ class _FlightCard extends StatelessWidget {
           Column(
             children: [
               Text(
-                price,
+                widget.price,
                 style: const TextStyle(
                   color: kPrimary,
                   fontWeight: FontWeight.w900,
@@ -2291,7 +3054,7 @@ class _FlightCard extends StatelessWidget {
               SizedBox(
                 height: 34,
                 child: ElevatedButton(
-                  onPressed: onBook,
+                  onPressed: _isBooking ? null : _book,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: kPrimary,
                     foregroundColor: Colors.white,
@@ -2301,7 +3064,16 @@ class _FlightCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  child: const Text('Book Now', style: TextStyle(fontSize: 11)),
+                  child: _isBooking
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text('Book Now', style: TextStyle(fontSize: 11)),
                 ),
               ),
             ],
@@ -2314,8 +3086,13 @@ class _FlightCard extends StatelessWidget {
 
 class ConfirmationScreen extends StatelessWidget {
   final Ticket ticket;
+  final VoidCallback onShowTickets;
 
-  const ConfirmationScreen({super.key, required this.ticket});
+  const ConfirmationScreen({
+    super.key,
+    required this.ticket,
+    required this.onShowTickets,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -2324,9 +3101,15 @@ class ConfirmationScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: kPrimary,
         foregroundColor: Colors.white,
-        title: const Text(
-          'My Tickets',
-          style: TextStyle(fontWeight: FontWeight.w800),
+        title: const Row(
+          children: [
+            TicketBookingLogo(size: 30),
+            SizedBox(width: 10),
+            Text(
+              'Booking Confirmation',
+              style: TextStyle(fontWeight: FontWeight.w800),
+            ),
+          ],
         ),
       ),
       body: SafeArea(
@@ -2453,6 +3236,26 @@ class ConfirmationScreen extends StatelessWidget {
                     ),
                   ),
                   child: const Text('View Ticket'),
+                ),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.popUntil(context, (route) => route.isFirst);
+                    onShowTickets();
+                  },
+                  icon: const Icon(Icons.confirmation_number_outlined),
+                  label: const Text('View My Tickets'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: kPrimary,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 10),

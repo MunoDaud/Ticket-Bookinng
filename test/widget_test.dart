@@ -67,6 +67,7 @@ class _FakeBookingStore implements BookingStore {
     required String destination,
     required TransportCategory category,
     required String price,
+    DateTime? travelDate,
   }) async {
     final userTickets = _tickets.putIfAbsent(uid, () => []);
     final ticket = Ticket(
@@ -74,7 +75,7 @@ class _FakeBookingStore implements BookingStore {
       destination: destination,
       category: category,
       price: price,
-      travelDate: DateTime.now().add(const Duration(days: 7)),
+      travelDate: travelDate ?? DateTime.now().add(const Duration(days: 7)),
     );
     userTickets.add(ticket);
     _controllers[uid]?.add(List.unmodifiable(userTickets));
@@ -102,6 +103,23 @@ Future<void> openHome(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('welcome page displays the supplied airplane image', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      TicketBookingApp(
+        authService: _FakeAuthService(),
+        bookingStore: _FakeBookingStore(),
+      ),
+    );
+
+    expect(
+      find.image(const AssetImage('assets/images/welcome_airplane.jpg')),
+      findsOneWidget,
+    );
+    expect(find.text('Get Started'), findsOneWidget);
+  });
+
   testWidgets('shows high contrast login and correct social controls', (
     tester,
   ) async {
@@ -159,24 +177,157 @@ void main() {
     expect(find.text('Where do you want to go?'), findsOneWidget);
   });
 
-  testWidgets('category selection and bottom tabs preserve home state', (
+  testWidgets('category buttons open their travel search pages', (
     tester,
   ) async {
     await openHome(tester);
 
     await tester.tap(find.text('Train'));
     await tester.pumpAndSettle();
-    expect(find.text('Search trains...'), findsOneWidget);
+    expect(find.text('Train Tickets'), findsOneWidget);
     expect(find.text('Search Trains'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Buses'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bus Tickets'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cars'));
+    await tester.pumpAndSettle();
+    expect(find.text('Car Rentals'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('My Tickets'));
     await tester.pumpAndSettle();
     expect(find.text('No upcoming bookings'), findsOneWidget);
+    await tester.tap(find.text('Find a trip'));
+    await tester.pumpAndSettle();
+    expect(find.text('Where do you want to go?'), findsOneWidget);
 
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
-    expect(find.text('Search trains...'), findsOneWidget);
-    expect(find.text('Search Trains'), findsOneWidget);
+    expect(find.text('Where do you want to go?'), findsOneWidget);
+  });
+
+  testWidgets('train search validates, swaps locations, and opens results', (
+    tester,
+  ) async {
+    await openHome(tester);
+    await tester.tap(find.text('Train'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Search Trains'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a destination location'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).at(1), 'Hargeisa');
+    await tester.tap(find.byTooltip('Swap locations'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<TextFormField>(find.byType(TextFormField).at(0))
+          .controller!
+          .text,
+      'Hargeisa',
+    );
+    expect(
+      tester
+          .widget<TextFormField>(find.byType(TextFormField).at(1))
+          .controller!
+          .text,
+      'Mogadishu',
+    );
+    await tester.tap(find.byTooltip('Swap locations'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('Departure Date'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Search Trains'));
+    await tester.pumpAndSettle();
+    expect(find.text('Train Results'), findsOneWidget);
+    expect(find.text('Mogadishu'), findsOneWidget);
+    expect(find.text('Hargeisa'), findsWidgets);
+  });
+
+  testWidgets('car rental search shows vehicles and books the chosen route', (
+    tester,
+  ) async {
+    await openHome(tester);
+    await tester.tap(find.text('Cars'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).at(1), 'Hargeisa');
+    await tester.tap(find.text('Search Cars'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Car Results'), findsOneWidget);
+    expect(find.text('Toyota Corolla'), findsOneWidget);
+    expect(find.text('\$40/day'), findsOneWidget);
+
+    await tester.tap(find.text('Book Now').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Booking Confirmed!'), findsOneWidget);
+    expect(find.textContaining('Hargeisa'), findsOneWidget);
+    await tester.ensureVisible(find.text('View My Tickets'));
+    await tester.tap(find.text('View My Tickets'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hargeisa'), findsOneWidget);
+    expect(find.text('Car Results'), findsNothing);
+  });
+
+  testWidgets('same-day bookings appear under upcoming tickets', (
+    tester,
+  ) async {
+    final store = _FakeBookingStore();
+    await store.addTicket(
+      uid: 'ticket-user',
+      destination: 'Hargeisa',
+      category: TransportCategory.train,
+      price: '\$15',
+      travelDate: DateUtils.dateOnly(DateTime.now()),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MyTicketsScreen(
+          user: AppUser(
+            uid: 'ticket-user',
+            email: 'muna@example.com',
+            displayName: 'Muna',
+          ),
+          store: store,
+          onBrowse: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hargeisa'), findsOneWidget);
+    await tester.tap(find.text('Past'));
+    await tester.pumpAndSettle();
+    expect(find.text('No past bookings yet'), findsOneWidget);
+  });
+
+  testWidgets('destination list booking is saved and visible in My Tickets', (
+    tester,
+  ) async {
+    await openHome(tester);
+    await tester.tap(find.text('See All  →'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Book Now').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Dubai ticket added to My Tickets.'), findsOneWidget);
+
+    await tester.tap(find.text('View'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dubai'), findsOneWidget);
+    expect(find.textContaining('#TK1'), findsOneWidget);
   });
 
   testWidgets('destination booking appears in tickets and profile count', (
@@ -207,6 +358,9 @@ void main() {
     await tester.tap(find.text('Search Flights'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Flight Tickets'), findsOneWidget);
+    await tester.tap(find.text('Search Flights'));
+    await tester.pumpAndSettle();
     expect(find.text('Flight Results'), findsOneWidget);
     expect(find.text('Istanbul'), findsOneWidget);
     await tester.tap(find.text('Book Now').first);

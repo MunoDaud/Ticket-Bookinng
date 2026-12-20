@@ -10,6 +10,7 @@ abstract interface class BookingStore {
     required String destination,
     required TransportCategory category,
     required String price,
+    DateTime? travelDate,
   });
 }
 
@@ -39,6 +40,7 @@ class FirestoreBookingStore implements BookingStore {
     required String destination,
     required TransportCategory category,
     required String price,
+    DateTime? travelDate,
   }) async {
     final document = _ticketsFor(uid).doc();
     final ticket = Ticket(
@@ -46,7 +48,7 @@ class FirestoreBookingStore implements BookingStore {
       destination: destination,
       category: category,
       price: price,
-      travelDate: DateTime.now().add(const Duration(days: 7)),
+      travelDate: travelDate ?? DateTime.now().add(const Duration(days: 7)),
     );
     await document.set(ticket.toMap());
     return ticket;
