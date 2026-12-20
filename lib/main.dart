@@ -1182,187 +1182,269 @@ class _HomeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF5C55F5), Color(0xFFF7F8FC)],
-          stops: [0, 0.32],
-        ),
-      ),
-      child: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      IconButton(
-                        tooltip: 'Open menu',
-                        onPressed: onOpenDrawer,
-                        icon: const Icon(Icons.menu, color: Colors.white),
-                      ),
-                      const Spacer(),
-                      IconButton(
-                        tooltip: 'Notifications',
-                        onPressed: () => _showNotifications(context),
-                        icon: const Icon(
-                          Icons.notifications_none,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Hello,\n${user.displayName ?? 'Muna'} 👋',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 24,
-                      height: 1.05,
-                      fontWeight: FontWeight.w800,
+    return SafeArea(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact = constraints.maxHeight < 500;
+          final heroHeight =
+              (constraints.maxHeight * (compact ? 0.42 : 0.39))
+              .clamp(compact ? 125.0 : 210.0, 310.0)
+              .toDouble();
+          return Column(
+            children: [
+              SizedBox(height: heroHeight, child: _buildHero(context)),
+              Expanded(
+                child: Container(
+                  width: double.infinity,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFF7F8FC),
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(24),
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Where do you want to go?',
-                    style: TextStyle(color: Colors.white70, fontSize: 12),
-                  ),
-                  const SizedBox(height: 14),
-                  SizedBox(
-                    height: 48,
-                    child: TextField(
-                      controller: searchController,
-                      textInputAction: TextInputAction.search,
-                      onSubmitted: (_) => _openSearch(context),
-                      decoration: InputDecoration(
-                        hintText: category.searchHint,
-                        prefixIcon: const Icon(Icons.search, color: kPrimary),
-                        filled: true,
-                        fillColor: Colors.white,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      for (final item in TransportCategory.values)
-                        _TransportButton(
-                          icon: item.icon,
-                          label: item.label,
-                          selected: item == category,
-                          onTap: () => onCategoryTap(item),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF7F8FC),
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Text(
-                          'Popular Destinations',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const Spacer(),
-                        TextButton(
-                          onPressed: () => Navigator.push(
-                            context,
-                            MaterialPageRoute<void>(
-                              builder: (_) => DestinationListScreen(
-                                user: user,
-                                category: category,
-                                store: store,
-                                onShowTickets: onShowTickets,
-                              ),
-                            ),
-                          ),
-                          style: TextButton.styleFrom(
-                            foregroundColor: kPrimary,
-                            padding: EdgeInsets.zero,
-                          ),
-                          child: const Text(
-                            'See All  →',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    SizedBox(
-                      height: 92,
-                      child: ListView(
-                        scrollDirection: Axis.horizontal,
-                        children: [
-                          for (final destination in _destinationsFor(category))
-                            Padding(
-                              padding: const EdgeInsets.only(right: 10),
-                              child: _DestinationCard(
-                                name: destination.name,
-                                price: destination.price,
-                                color: destination.color,
-                                onTap: () => _showDestinationSheet(
+                  child: compact
+                      ? SingleChildScrollView(
+                          child: _buildHomeContent(context, includeSearch: true),
+                        )
+                      : Column(
+                          children: [
+                            Expanded(
+                              child: SingleChildScrollView(
+                                child: _buildHomeContent(
                                   context,
-                                  destination,
-                                  category,
-                                  user,
-                                  store,
-                                  onShowTickets,
+                                  includeSearch: false,
                                 ),
                               ),
                             ),
-                        ],
-                      ),
-                    ),
-                    const Spacer(),
-                    SizedBox(
-                      height: 52,
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: () => _openSearch(context),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: kPrimary,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
+                            _buildSearchButton(context),
+                          ],
                         ),
-                        child: Text(category.actionLabel),
-                      ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildHomeContent(
+    BuildContext context, {
+    required bool includeSearch,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
+          child: Row(
+            children: [
+              for (final item in TransportCategory.values)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: _TransportButton(
+                      icon: item.icon,
+                      label: item.label,
+                      selected: item == category,
+                      onTap: () => onCategoryTap(item),
                     ),
-                  ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          child: Row(
+            children: [
+              const Text(
+                'Popular Destinations',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+              ),
+              const Spacer(),
+              TextButton(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => DestinationListScreen(
+                      user: user,
+                      category: category,
+                      store: store,
+                      onShowTickets: onShowTickets,
+                    ),
+                  ),
+                ),
+                style: TextButton.styleFrom(
+                  foregroundColor: kPrimary,
+                  padding: EdgeInsets.zero,
+                ),
+                child: const Text(
+                  'See All  →',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 5),
+        SizedBox(
+          height: 120,
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            scrollDirection: Axis.horizontal,
+            itemCount: _destinationsFor(category).length,
+            separatorBuilder: (_, _) => const SizedBox(width: 11),
+            itemBuilder: (context, index) {
+              final destination = _destinationsFor(category)[index];
+              return _DestinationCard(
+                name: destination.name,
+                price: destination.price,
+                color: destination.color,
+                onTap: () => _showDestinationSheet(
+                  context,
+                  destination,
+                  category,
+                  user,
+                  store,
+                  onShowTickets,
+                ),
+              );
+            },
+          ),
+        ),
+        if (includeSearch) _buildSearchButton(context),
+      ],
+    );
+  }
+
+  Widget _buildSearchButton(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
+    child: SizedBox(
+      height: 48,
+      width: double.infinity,
+      child: ElevatedButton.icon(
+        onPressed: () => _openSearch(context),
+        icon: const Icon(Icons.search_rounded),
+        label: Text(category.actionLabel),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: kPrimary,
+          foregroundColor: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+      ),
+    ),
+  );
+
+  Widget _buildHero(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset(
+          'assets/images/welcome_airplane.jpg',
+          fit: BoxFit.cover,
+          alignment: Alignment.center,
+          errorBuilder: (context, error, stackTrace) => const ColoredBox(
+            color: Color(0xFF73BDF7),
+            child: Icon(Icons.flight_rounded, color: Colors.white, size: 72),
+          ),
+        ),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x4D102E58), Color(0x00102E58), Color(0xCC102E58)],
+              stops: [0, 0.42, 1],
+            ),
+          ),
+        ),
+        Positioned(
+          top: 4,
+          left: 12,
+          right: 12,
+          child: Row(
+            children: [
+              IconButton(
+                tooltip: 'Open menu',
+                onPressed: onOpenDrawer,
+                icon: const Icon(Icons.menu, color: Colors.white),
+              ),
+              const Expanded(
+                child: Text(
+                  'Ticket Booking',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    shadows: [Shadow(color: Color(0x66000000), blurRadius: 8)],
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Notifications',
+                onPressed: () => _showNotifications(context),
+                icon: const Icon(Icons.notifications_none, color: Colors.white),
+              ),
+            ],
+          ),
+        ),
+        Positioned(
+          left: 22,
+          right: 20,
+          bottom: 76,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Hello, ${user.displayName ?? 'Muna'} 👋',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 23,
+                  fontWeight: FontWeight.w900,
+                  shadows: [Shadow(color: Color(0x66000000), blurRadius: 8)],
+                ),
+              ),
+              const SizedBox(height: 3),
+              const Text(
+                'Where do you want to go?',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  shadows: [Shadow(color: Color(0x66000000), blurRadius: 6)],
+                ),
+              ),
+            ],
+          ),
+        ),
+        Positioned(
+          left: 18,
+          right: 18,
+          bottom: 12,
+          child: SizedBox(
+            height: 52,
+            child: TextField(
+              controller: searchController,
+              textInputAction: TextInputAction.search,
+              onSubmitted: (_) => _openSearch(context),
+              decoration: InputDecoration(
+                hintText: category.searchHint,
+                prefixIcon: const Icon(Icons.search, color: kPrimary),
+                filled: true,
+                fillColor: Colors.white,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide.none,
                 ),
               ),
             ),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 
@@ -2565,7 +2647,7 @@ class _TransportButton extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Container(
-          width: 72,
+          width: double.infinity,
           height: 70,
           decoration: BoxDecoration(
             color: selected ? kPrimary : Colors.white,
@@ -2604,6 +2686,7 @@ class _DestinationCard extends StatelessWidget {
   final String price;
   final Color color;
   final VoidCallback onTap;
+
   const _DestinationCard({
     required this.name,
     required this.price,
@@ -2617,65 +2700,77 @@ class _DestinationCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          width: 145,
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: const [
-              BoxShadow(color: Color(0x14000000), blurRadius: 6),
-            ],
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 46,
-                height: 76,
-                decoration: BoxDecoration(
-                  color: color,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(
-                  Icons.location_city,
-                  color: Colors.white,
-                  size: 38,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                      ),
+        borderRadius: BorderRadius.circular(16),
+        child: SizedBox(
+          width: 176,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset(
+                  _destinationPhoto(name),
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => ColoredBox(
+                    color: color,
+                    child: const Icon(
+                      Icons.landscape_rounded,
+                      color: Colors.white,
+                      size: 38,
                     ),
-                    Text(
-                      price,
-                      style: const TextStyle(
-                        color: kPrimary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ],
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Colors.transparent, Color(0xD9000000)],
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 12,
+                  right: 12,
+                  bottom: 11,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      Text(
+                        price,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 }
+
+String _destinationPhoto(String name) => switch (name.toLowerCase()) {
+  'dubai' => 'assets/images/destination_dubai.jpg',
+  'istanbul' => 'assets/images/destination_istanbul.jpg',
+  'paris' => 'assets/images/destination_paris.jpg',
+  _ => 'assets/images/destination_dubai.jpg',
+};
 
 class ResultsScreen extends StatelessWidget {
   final TransportCategory category;

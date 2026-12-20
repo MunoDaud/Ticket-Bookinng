@@ -103,6 +103,52 @@ Future<void> openHome(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('home design shows the airplane and destination photos', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(
+          useMaterial3: true,
+          colorScheme: ColorScheme.fromSeed(seedColor: kPrimary),
+        ),
+        home: HomeScreen(
+          user: const AppUser(
+            uid: 'preview-user',
+            email: 'preview@example.com',
+            displayName: 'Muna',
+          ),
+          authService: _FakeAuthService(),
+          store: _FakeBookingStore(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.image(const AssetImage('assets/images/welcome_airplane.jpg')),
+      findsOneWidget,
+    );
+    expect(
+      find.image(const AssetImage('assets/images/destination_dubai.jpg')),
+      findsOneWidget,
+    );
+    expect(
+      find.image(const AssetImage('assets/images/destination_istanbul.jpg')),
+      findsOneWidget,
+    );
+    expect(find.text('Ticket Booking'), findsOneWidget);
+    await expectLater(
+      find.byType(HomeScreen),
+      matchesGoldenFile('goldens/home_screen.png'),
+    );
+  });
+
   testWidgets('welcome page displays the supplied airplane image', (
     tester,
   ) async {
